@@ -407,3 +407,190 @@ CREATE TABLE EMPLOYEE (
  ```
 
 ---
+
+## 6. EXP6 – Advanced SQL Functions and Time-Based Queries
+
+* **Q1. Display EMPNO, ENAME and Department Name instead of DEPTNO**
+
+ ```sql
+ SELECT E.EMPNO, E.ENAME, 
+CASE E.DEPTNO 
+    WHEN 10 THEN 'RESEARCH' 
+    WHEN 20 THEN 'ACCOUNTING' 
+    WHEN 30 THEN 'SALES' 
+    WHEN 40 THEN 'OPERATIONS' 
+END AS DEPARTMENT 
+FROM EMPLOYEE E;
+ ```
+
+* **Q2. Display your age in days**
+
+ ```sql
+ SELECT DATEDIFF(CURDATE(), '2000-01-01') AS AGE_IN_DAYS;
+ ```
+
+* **Q3. Display your age in months**
+
+ ```sql
+ SELECT TIMESTAMPDIFF(MONTH, '2000-01-01', CURDATE()) AS AGE_IN_MONTHS;
+ ```
+
+* **Q4. Display a specific date in a long formatted string**
+
+ ```sql
+ SELECT DATE_FORMAT('1997-08-15', '%D %M %W %Y') AS FORMATTED_DATE;
+ ```
+
+* **Q5. Display formatted joining info for employee 'SCOTT'**
+
+ ```sql
+ SELECT CONCAT(ENAME, ' has joined the company on ', DATE_FORMAT(HIREDATE, '%W %D %M %Y')) 
+AS JOINING_INFO 
+FROM EMPLOYEE 
+WHERE ENAME = 'SCOTT';
+ ```
+
+* **Q6. Find the nearest Saturday after the current date**
+
+ ```sql
+ SELECT DATE_ADD(CURDATE(), INTERVAL (7 - DAYOFWEEK(CURDATE())) DAY) AS NEXT_SATURDAY;
+ ```
+
+* **Q7. Display the current system time**
+
+ ```sql
+ SELECT CURTIME();
+ ```
+
+* **Q8. Display the date exactly three months before the current date**
+
+ ```sql
+ SELECT DATE_SUB(CURDATE(), INTERVAL 3 MONTH);
+ ```
+
+* **Q9. List employees who joined in the month of December**
+
+ ```sql
+ SELECT ENAME, HIREDATE FROM EMPLOYEE WHERE MONTH(HIREDATE) = 12;
+ ```
+
+* **Q10. List employees whose first 2 characters of hire year match last 2 characters of salary**
+
+ ```sql
+ SELECT ENAME FROM EMPLOYEE WHERE LEFT(YEAR(HIREDATE), 2) = RIGHT(SAL, 2);
+ ```
+
+* **Q11. List employees whose 10% salary equals their year of joining**
+
+ ```sql
+ SELECT ENAME FROM EMPLOYEE WHERE (SAL * 0.10) = YEAR(HIREDATE);
+ ```
+
+* **Q12. List employees who joined before the 15th of the month**
+
+ ```sql
+ SELECT ENAME, HIREDATE FROM EMPLOYEE WHERE DAY(HIREDATE) < 15;
+ ```
+
+* **Q13. List employees whose joining day matches their department number**
+
+ ```sql
+ SELECT ENAME FROM EMPLOYEE WHERE DAY(HIREDATE) = DEPTNO;
+```
+
+---
+
+## 7. EXP7 – Data Retrieval: Functions and Aggregates
+
+* **Q1. Compute the number of days remaining in the current year**
+
+ ```sql
+ SELECT DATEDIFF(
+    MAKEDATE(YEAR(CURDATE()) + 1, 1), 
+    CURDATE()
+) AS DAYS_REMAINING;
+ ```
+
+* **Q2. Find the Highest salary, Lowest salary, and the Difference between them**
+
+ ```sql
+ SELECT 
+    MAX(SAL) AS HIGHEST_SALARY, 
+    MIN(SAL) AS LOWEST_SALARY, 
+    MAX(SAL) - MIN(SAL) AS DIFFERENCE 
+ FROM EMPLOYEE;
+```
+
+* **Q3. List employees whose commission is greater than 25% of their salary**
+
+ ```sql
+ SELECT ENAME, SAL, COMM FROM EMPLOYEE 
+ WHERE COMM > (SAL * 0.25);
+ ```
+
+* **Q4. Display employee salary formatted with a Dollar ($) symbol**
+
+ ```sql
+ SELECT ENAME, CONCAT('$', SAL) AS SALARY FROM EMPLOYEE;
+ ```
+
+* **Q5. Matrix Query: Display total salary per job partitioned by department (Pivot Style)**
+
+ ```sql
+ SELECT 
+    JOB, 
+    SUM(CASE WHEN DEPTNO = 10 THEN SAL ELSE 0 END) AS DEPT10, 
+    SUM(CASE WHEN DEPTNO = 20 THEN SAL ELSE 0 END) AS DEPT20, 
+    SUM(CASE WHEN DEPTNO = 30 THEN SAL ELSE 0 END) AS DEPT30, 
+    SUM(CASE WHEN DEPTNO = 40 THEN SAL ELSE 0 END) AS DEPT40, 
+    SUM(SAL) AS TOTAL_SALARY 
+FROM EMPLOYEE 
+GROUP BY JOB;
+ ```
+
+* **Q6. Display total count of employees and the count of employees hired per specific year**
+
+ ```sql
+ SELECT 
+    COUNT(*) AS TOTAL_EMPLOYEES, 
+    SUM(CASE WHEN YEAR(HIREDATE) = 1980 THEN 1 ELSE 0 END) AS Y1980, 
+    SUM(CASE WHEN YEAR(HIREDATE) = 1981 THEN 1 ELSE 0 END) AS Y1981, 
+    SUM(CASE WHEN YEAR(HIREDATE) = 1982 THEN 1 ELSE 0 END) AS Y1982, 
+    SUM(CASE WHEN YEAR(HIREDATE) = 1983 THEN 1 ELSE 0 END) AS Y1983 
+FROM EMPLOYEE;
+ ```
+
+* **Q7. Query to find the Last Sunday of a specific month (e.g., February 2026)**
+
+ ```sql
+ SELECT DATE_SUB(
+    LAST_DAY('2026-02-01'), 
+    INTERVAL (DAYOFWEEK(LAST_DAY('2026-02-01')) - 1) DAY
+) AS LAST_SUNDAY;
+ ```
+
+* **Q8. List department numbers along with the total number of employees in each department**
+
+ ```sql
+ SELECT DEPTNO, COUNT(*) AS TOTAL_EMPLOYEES 
+FROM EMPLOYEE 
+GROUP BY DEPTNO;
+ ```
+
+* **Q9. List job titles and the total number of employees working in each job**
+
+ ```sql
+ SELECT JOB, COUNT(*) AS TOTAL_EMPLOYEES 
+FROM EMPLOYEE 
+GROUP BY JOB;
+ ```
+
+* **Q10. List department numbers and the total salary expenditure for each department**
+
+ ```sql
+ SELECT DEPTNO, SUM(SAL) AS TOTAL_SALARY 
+FROM EMPLOYEE 
+GROUP BY DEPTNO;
+ ```
+---
+
